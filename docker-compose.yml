@@ -1,0 +1,54 @@
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./app:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+    networks:
+      - loans-network
+
+  php:
+    build:
+      context: ./docker/php
+    volumes:
+      - ./app:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: loans
+      DB_USER: user
+      DB_PASSWORD: password
+    networks:
+      - loans-network
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: loans
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d loans"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - loans-network
+
+networks:
+  loans-network:
+    driver: bridge
+
+volumes:
+  pgdata:

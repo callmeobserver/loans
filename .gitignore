@@ -1,0 +1,10 @@
+/app/vendor/
+/app/runtime/
+/app/web/assets/
+*.log
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+pgdata/
